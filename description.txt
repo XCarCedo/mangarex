@@ -1,0 +1,112 @@
+-- Mangarex
+Manga/manhwa/manhua translation system
+
+------------------ Models ------------------
+
+############### COMIC ###############
+
+- ComicM
+id: int (primary key)
+name: str (indexed)
+translations: list[TranslationM] | None
+type: str (choice manga/manhwa/manhua/comic)
+cost: decimal
+cover: Image
+
+- TranslationM
+id: int (primary key)
+lang: str (choice (fa/eng))
+comic: ComicM
+chapters: list[ChapterM] | None
+
+- ChapterM (chapter & translation are unique together fields)
+id: int (primary key)
+chapter: int
+translation: TranslationM
+file_name: str
+file: file
+
+
+
+############### User ###############
+
+- UserM
+id: int (primary key)
+username: str
+password: str
+superuser: bool
+email: str
+balance: decimal
+token: TokenM (one-to-one)
+bought_chapters: list[BoughtChapterM]
+
+- TokenM
+id: str (uuid4)
+user: UserM
+expires: datetime
+
+- BoughtChapterM
+id: int (primary key)
+file_name: str
+chapter: ChapterM
+owner: UserM
+
+-- Authentication
+Opaque token (1 login at a time)
+
+
+------------------ Endpoints ------------------
+
+############### User Endpoints ###############
+POST -> /signup (username, password, email)
+- Signup a user and return an opaque token
+
+POST -> /login (username | email, password)
+- Invalidate previous token if there's any and generate a new one
+
+POST -> /charge (amount: decimal)
+- Dummy balance charging page
+
+GET -> /dashboard?q=x (login required)
+- Returns list[BoughtChapterM] sorted by file_name and queried by x if there's a query
+
+###############  Main Endpoints (no login required) ###############
+GET -> /?page=x&query=y&type=z
+- Fetch (all or a specific one based on `query`) comics filtering it by type and page the results
+
+GET -> /comic/{comic_id}
+- Fetch a specific comic based on the id, the comic also most return all related TranslationM models
+
+GET -> /translation/{ts_id}?page=1
+- Fetch a specific TranslationM model and return all related chapters
+
+############### Main Endpoints (login required) ###############
+
+GET -> /chapter/{chp_id}
+- Buys a specific chapter if the user has sufficient balance and creates a BoughtChapterM model for this user
+
+GET -> /dl/{boughtchapterm_id}
+- Returns the file for this bought chapter
+
+############### Superuser Endpoints ###############
+
+GET -> /admin/users/{user_id}
+- Get everything about a user
+
+POST -> /admin/users/{user_id}/charge (amount: decimal)
+- Charge a specific user balance
+
+POST -> /admin/createcomic (name: str, type: str(choice), cost: decimal, image: Image)
+- Create a comic model and return the result with the id
+
+POST -> /admin/comic/{comic_id}/createtranslation (lang: str (choice fa/eng))
+- Create a TranslationM for that comic and return the result with the id
+
+POST -> /admin/translation/{ts_id}/chapter (chapter: int, file_name: str, file: File)
+- Create a chapter for a specific translation
+
+PUT/PATCH -> /admin/comic/{comic_id} (name: str, type: str(choice), cost: decimal, image: Image)
+- Update a comic information and return the updated info
+
+PUT/PATCH -> /admin/translation/{ts_id} (lang: str (choice fa/eng))
+- Update a translation information and return the updated info
