@@ -35,4 +35,4 @@ class Token(SQLModel, table=True):
 class BoughtChapter(SQLModel, table=True):
     id: str = Field(default_factory=uuid4, primary_key=True)
     file_name: str
-    chapter: Chapter
+    chapter: Chapter = Relationship()
