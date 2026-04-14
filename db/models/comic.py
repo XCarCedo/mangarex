@@ -1,0 +1,36 @@
+from sqlmodel import SQLModel, Field, Relationship
+from sqlalchemy import Numeric, Column, UniqueConstraint
+from decimal import Decimal
+from enum import Enum
+
+class ComicEnum(str, Enum):
+    MANGA = "manga"
+    MANHWA = "manhwa"
+    MANHUA = "manhua"
+    COMIC = "comic"
+
+class LangEnum(str, Enum):
+    FA = "fa"
+    ENG = "eng"
+    JP = "jp"
+
+class Comic(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    name: str = Field(index=True)
+    translations: list[Translation] = Relationship(back_populates="comic")
+    type: ComicEnum
+    cost: Decimal = Field(sa_column=Column(Numeric(2, 20)))
+    cover: str | None = Field(None)
+
+class Translation:
+    id: int = Field(primary_key=True)
+    lang: LangEnum
+    comic: Comic = Relationship(back_populates="translations")
+
+class Chapter:
+    __table_args__ = (
+        UniqueConstraint("chapter", "translation")
+    )
+    id: int = Field(primary_key=True)
+    chapter: int
+    translation: Translation

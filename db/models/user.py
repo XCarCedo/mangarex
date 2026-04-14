@@ -1,0 +1,30 @@
+from sqlmodel import SQLModel, Field, Relationship
+from sqlalchemy import Numeric, Column
+from decimal import Decimal
+from pydantic import EmailStr
+from uuid import uuid4
+from datetime import datetime, UTC, timedelta
+
+from db import Chapter
+
+token_expiration = lambda: datetime.now(UTC) + timedelta(hours=6)
+
+class User(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    username: str = Field(unique=True, index=True, le=50)
+    password: str = Field(le=300)
+    superuser: bool = Field(False)
+    email: EmailStr = Field()
+    balance: Decimal = Field(Decimal("0.00"), sa_column=Column(Numeric(2, 20)))
+    tokens: list[Token] = Relationship(back_populates="user")
+
+class Token(SQLModel, table=True):
+    id: str = Field(default_factory=uuid4, primary_key=True)
+    user_id: int = Field(foreign_key="userm.id")
+    user: User = Relationship(back_populates="tokens")
+    expiration: datetime = Field(default_factory=token_expiration)
+
+class BoughtChapter(SQLModel, table=True):
+    id: str = Field(default_factory=uuid4, primary_key=True)
+    file_name: str
+    chapter: Chapter
