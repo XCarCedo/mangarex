@@ -1,6 +1,12 @@
-def main():
-    print("Hello from 03-mangarex!")
+from fastapi import FastAPI
+from sqlmodel import SQLModel
+from contextlib import asynccontextmanager
 
+from db import engine
 
-if __name__ == "__main__":
-    main()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    SQLModel.metadata.create_all(engine)
+    yield
+
+app = FastAPI(lifespan=lifespan)
