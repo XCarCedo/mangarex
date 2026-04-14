@@ -5,24 +5,24 @@ Manga/manhwa/manhua translation system
 
 ############### COMIC ###############
 
-- ComicM
+- Comic
 id: int (primary key)
 name: str (indexed)
-translations: list[TranslationM] | None
+translations: list[Translation] | None
 type: str (choice manga/manhwa/manhua/comic)
 cost: decimal
 cover: Image
 
-- TranslationM
+- Translation
 id: int (primary key)
 lang: str (choice (fa/eng))
-comic: ComicM
+comic: Comic
 chapters: list[ChapterM] | None
 
-- ChapterM (chapter & translation are unique together fields)
+- Chapter (chapter & translation are unique together fields)
 id: int (primary key)
 chapter: int
-translation: TranslationM
+translation: Translation
 file_name: str
 file: file
 
@@ -30,26 +30,26 @@ file: file
 
 ############### User ###############
 
-- UserM
+- User
 id: int (primary key)
 username: str
 password: str
 superuser: bool
 email: str
 balance: decimal
-token: TokenM (one-to-one)
+token: Token (one-to-one)
 bought_chapters: list[BoughtChapterM]
 
-- TokenM
+- Token
 id: str (uuid4)
-user: UserM
+user: User
 expires: datetime
 
-- BoughtChapterM
+- BoughtChapter
 id: int (primary key)
 file_name: str
-chapter: ChapterM
-owner: UserM
+chapter: Chapter
+owner: User
 
 -- Authentication
 Opaque token (1 login at a time)
