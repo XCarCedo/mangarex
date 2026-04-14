@@ -4,10 +4,17 @@ from decimal import Decimal
 from pydantic import EmailStr
 from uuid import uuid4
 from datetime import datetime, UTC, timedelta
+from enum import Enum
 
 from db import Chapter
+from core import get_settings
 
-token_expiration = lambda: datetime.now(UTC) + timedelta(hours=6)
+access_token_expiration = lambda: datetime.now(UTC) + timedelta(hours=get_settings().access_token_expiration_hours)
+refresh_token_expiration = lambda: datetime.now(UTC) + timedelta(hours=get_settings().refresh_token_expiration_hours)
+
+class TokenEnum(str, Enum):
+    ACCESS = "access"
+    REFRESH = "refresh"
 
 class User(SQLModel, table=True):
     id: int = Field(primary_key=True)
@@ -22,7 +29,8 @@ class Token(SQLModel, table=True):
     id: str = Field(default_factory=uuid4, primary_key=True)
     user_id: int = Field(foreign_key="userm.id")
     user: User = Relationship(back_populates="tokens")
-    expiration: datetime = Field(default_factory=token_expiration)
+    expiration: datetime = Field()
+    type: TokenEnum
 
 class BoughtChapter(SQLModel, table=True):
     id: str = Field(default_factory=uuid4, primary_key=True)
