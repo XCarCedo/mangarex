@@ -27,7 +27,7 @@ class User(SQLModel, table=True):
 
 class Token(SQLModel, table=True):
     id: str = Field(default_factory=uuid4, primary_key=True)
-    user_id: int = Field(foreign_key="userm.id")
+    user_id: int = Field(foreign_key="user.id")
     user: User = Relationship(back_populates="tokens")
     expiration: datetime = Field()
     type: TokenEnum
