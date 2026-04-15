@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, Depends, HTTPException, Body
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
 from sqlmodel import select
 
@@ -10,9 +10,6 @@ from db import User, Token, access_token_expiration, refresh_token_expiration, T
 from collections import namedtuple
 
 router = APIRouter(prefix="/auth")
-
-oauth2_scheme = OAuth2PasswordBearer("auth/login")
-TokenDep = Annotated[str, Depends(oauth2_scheme)]
 
 async def get_token_pairs(session: SessionDep, user: User) -> TokenPair:
     access_token = Token(user_id=user.id, expiration=access_token_expiration(), type=TokenEnum.ACCESS)
