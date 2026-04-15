@@ -23,5 +23,12 @@ async def get_current_user(token: TokenDep, session: SessionDep):
     
     return db_token.user
 
+async def get_current_superuser(user: UserDep):
+    if not user.superuser:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Only superusers/admins are allowed to access this endpoint")
+    
+    return user
+
 SessionDep = Annotated[Session, Depends(get_session)]
 UserDep = Annotated[User, Depends(get_current_user)]
+SuperUserDep = Annotated[User, Depends(get_current_superuser)]
