@@ -58,19 +58,19 @@ Opaque token (1 login at a time)
 ------------------ Endpoints ------------------
 
 ############### User Endpoints ###############
-POST -> /signup (username, password, email)
+POST -> /auth/signup (username, password, email)
 - Signup a user and return an opaque token
 
-POST -> /login (username | email, password)
+POST -> /auth/login (username | email, password)
 - Invalidate previous token if there's any and generate a new one
 
-POST -> /charge (amount: decimal)
+POST -> /auth/charge (amount: decimal)
 - Dummy balance charging page
 
-GET -> /dashboard?q=x (login required)
+GET -> /auth/dashboard?q=x (login required)
 - Returns list[BoughtChapterM] sorted by file_name and queried by x if there's a query
 
-###############  Main Endpoints (no login required) ###############
+############### Main Endpoints (no login required) ###############
 GET -> /?page=x&query=y&type=z
 - Fetch (all or a specific one based on `query`) comics filtering it by type and page the results
 
