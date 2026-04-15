@@ -25,6 +25,7 @@ class Comic(SQLModel, table=True):
 class Translation(SQLModel, table=True):
     id: int = Field(primary_key=True)
     lang: LangEnum
+    comic_id: int = Field(foreign_key="comic.id")
     comic: Comic = Relationship(back_populates="translations")
     chapters: list[Chapter] = Relationship(back_populates="translation")
 
