@@ -20,7 +20,7 @@ class TokenEnum(str, Enum):
     REFRESH = "refresh"
 
 class User(SQLModel, table=True):
-    id: int = Field(primary_key=True)
+    id: int | None = Field(None, primary_key=True)
     username: str = Field(unique=True, index=True)
     password: str = Field()
     superuser: bool = Field(False)
