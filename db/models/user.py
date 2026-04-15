@@ -21,8 +21,8 @@ class TokenEnum(str, Enum):
 
 class User(SQLModel, table=True):
     id: int = Field(primary_key=True)
-    username: str = Field(unique=True, index=True, le=50)
-    password: str = Field(le=300)
+    username: str = Field(unique=True, index=True)
+    password: str = Field()
     superuser: bool = Field(False)
     email: EmailStr = Field(unique=True)
     balance: Decimal = Field(Decimal("0.00"), sa_column=Column(Numeric(20, 2)))
