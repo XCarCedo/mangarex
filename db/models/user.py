@@ -2,15 +2,18 @@ from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import Numeric, Column
 from decimal import Decimal
 from pydantic import EmailStr
-from uuid import uuid4
 from datetime import datetime, UTC, timedelta
 from enum import Enum
+import uuid
 
 from db import Chapter
 from core import get_settings
 
+uuid4 = lambda: str(uuid.uuid4())
+
 access_token_expiration = lambda: datetime.now(UTC) + timedelta(hours=get_settings().access_token_expiration_hours)
 refresh_token_expiration = lambda: datetime.now(UTC) + timedelta(hours=get_settings().refresh_token_expiration_hours)
+
 
 class TokenEnum(str, Enum):
     ACCESS = "access"
