@@ -30,7 +30,7 @@ class Translation(SQLModel, table=True):
 
 class Chapter(SQLModel, table=True):
     __table_args__ = (
-        UniqueConstraint("chapter", "translation")
+        UniqueConstraint("chapter", "translation_id"),
     )
     id: int = Field(primary_key=True)
     chapter: int
