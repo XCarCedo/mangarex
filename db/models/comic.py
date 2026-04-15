@@ -19,7 +19,7 @@ class Comic(SQLModel, table=True):
     name: str = Field(index=True)
     translations: list[Translation] = Relationship(back_populates="comic")
     type: ComicEnum
-    cost: Decimal = Field(sa_column=Column(Numeric(2, 20)))
+    cost: Decimal = Field(sa_column=Column(Numeric(20, 2)))
     cover: str | None = Field(None)
 
 class Translation(SQLModel, table=True):

@@ -25,7 +25,7 @@ class User(SQLModel, table=True):
     password: str = Field(le=300)
     superuser: bool = Field(False)
     email: EmailStr = Field(unique=True)
-    balance: Decimal = Field(Decimal("0.00"), sa_column=Column(Numeric(2, 20)))
+    balance: Decimal = Field(Decimal("0.00"), sa_column=Column(Numeric(20, 2)))
     tokens: list[Token] = Relationship(back_populates="user")
 
 class Token(SQLModel, table=True):
