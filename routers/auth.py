@@ -33,15 +33,14 @@ async def signup(body: SignUpScheme, session: SessionDep):
     if email_check:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This email is already occupied")
     
-    user_info = body.model_dump()
-    user_info["password"] = create_hash(user_info["password"])
+    body.password = create_hash(body.password)
 
     try:
-        new_user = User.model_validate(user_info)
+        new_user = User.model_validate(body)
         session.add(new_user)
         session.commit()
         session.refresh(new_user)
-        
+    
         return new_user
     except Exception as ex:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"error: {ex}")
