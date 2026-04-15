@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.18.4",
     "argon2-cffi>=25.1.0",
     "fastapi[standard]>=0.135.3",
     "passlib>=1.7.4",
@@ -13,5 +14,5 @@ dependencies = [
 ]
 
 [[tool.uv.index]]
-url = "https://package-mirror.liara.ir/repository/pypi/simple"
+url = "https://mirror-pypi.runflare.com/simple"
 default = true
