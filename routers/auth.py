@@ -4,7 +4,7 @@ from typing import Annotated
 from sqlmodel import select
 
 from schemas.auth import SignUpScheme, SignUpOutScheme, TokenScheme, TokenPair
-from dependencies import SessionDep
+from dependencies import SessionDep, UserDep
 from core import create_hash, verify_password, is_expired
 from db import User, Token, access_token_expiration, refresh_token_expiration, TokenEnum
 from collections import namedtuple
@@ -72,3 +72,7 @@ async def refresh(refresh_token: Annotated[str, Body(embed=True)], session: Sess
     session.commit()
 
     return TokenScheme(access_token=token_pair.access_token, refresh_token=token_pair.refresh_token, token_type="bearer")
+
+@router.get("/")
+async def get_me(user: UserDep):
+    return user
