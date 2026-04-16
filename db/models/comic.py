@@ -16,7 +16,7 @@ class LangEnum(str, Enum):
 
 class Comic(SQLModel, table=True):
     id: int = Field(primary_key=True)
-    name: str = Field(index=True)
+    name: str = Field(index=True, unique=True)
     translations: list[Translation] = Relationship(back_populates="comic")
     type: ComicEnum
     cost: Decimal = Field(sa_column=Column(Numeric(20, 2)))
