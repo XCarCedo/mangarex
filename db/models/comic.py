@@ -35,5 +35,7 @@ class Chapter(SQLModel, table=True):
     )
     id: int = Field(primary_key=True)
     chapter: int
+    file: str
+    name: str
     translation_id: int = Field(foreign_key="translation.id")
     translation: Translation = Relationship(back_populates="chapters")
