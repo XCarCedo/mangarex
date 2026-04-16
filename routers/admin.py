@@ -11,7 +11,7 @@ from dependencies import SuperUserDep, SessionDep, get_current_superuser
 from db import User, Comic, Translation, Chapter
 from db.models.comic import ComicEnum
 from core import constants as cs, paging, get_or_404
-from schemas.admin import UserOut, UserIn
+from schemas.admin import UserOut, UserIn, TranslationIn
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)], tags=["admin"])
 
@@ -72,7 +72,7 @@ async def create_comic(
     
     async with aiofiles.open(f"static/{cover_filename}", "wb") as static_file:
         while True:
-            chunk = await cover.read(1024*1024)
+            chunk = await cover.read(1024*1024*10)
             if not chunk:
                 break
             
