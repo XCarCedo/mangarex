@@ -92,7 +92,6 @@ async def create_translation(session: SessionDep, comic_id: int, body: Translati
 async def create_chapter(session: SessionDep,
         ts_id: int,
         chapter: int = Form(),
-        file_name: str = Form(),
         file: UploadFile = File(),
     ):
     if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
