@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, Query, Form, UploadFile, File, Request
+from fastapi import APIRouter, Depends, Query, Form, UploadFile, File, Request, HTTPException, status
 from sqlmodel import select
 from typing import Annotated
 from decimal import Decimal
 from uuid import uuid4
 
 import aiofiles
+import mimetypes
 
 from dependencies import SuperUserDep, SessionDep, get_current_superuser
 from db import User, Comic, Translation, Chapter
@@ -57,7 +58,18 @@ async def create_comic(
         cost: Decimal = Form(),
         cover: UploadFile = File()
     ):
-    cover_filename = f"{uuid4()}.{cover.filename.rsplit(".", 1)[1]}"
+    # Make sure file is a valid image
+    file_type = mimetypes.guess_file_type(cover.filename)[0]
+    if file_type is None or file_type.split("/")[0] != "image":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files")
+
+    # Make sure file is less than 10MB
+    if cover.size/1024/1024 > 10:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+
+    cover_ext = cover.filename.rsplit(".", 1)[1]
+    cover_filename = f"{uuid4()}.{cover_ext}"
+    
     async with aiofiles.open(f"static/{cover_filename}", "wb") as static_file:
         while True:
             chunk = await cover.read(1024*1024)
