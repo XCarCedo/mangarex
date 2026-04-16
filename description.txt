@@ -74,7 +74,7 @@ GET -> /auth/dashboard?q=x (login required)
 GET -> /?page=x&query=y&type=z
 - Fetch (all or a specific one based on `query`) comics filtering it by type and page the results
 
-GET -> /comic/{comic_id}
+GET -> /{comic_id}
 - Fetch a specific comic based on the id, the comic also most return all related TranslationM models
 
 GET -> /translation/{ts_id}?page=1
@@ -90,26 +90,38 @@ GET -> /dl/{boughtchapterm_id}
 
 ############### Superuser Endpoints ###############
 
-GET -> /admin/users/{user_id}
+GET -> /admin/users?q=x
+- Get a list of users queried by x if there's any
+
+GET -> /admin/users/{username}
 - Get everything about a user
 
-POST -> /admin/users/charge (username: str, amount: decimal)
+PUT/PATCH -> /admin/users/{username} (username: str, amount: decimal)
 - Charge a specific user balance
 
-POST -> /admin/comic/create (name: str, type: str(choice), cost: decimal, image: Image)
+POST -> /admin/comic/ (name: str, type: str(choice), cost: decimal, image: Image)
 - Create a comic model and return the result with the id
 
-POST -> /admin/comic/{comic_id}/createtranslation (lang: str (choice fa/eng))
-- Create a TranslationM for that comic and return the result with the id
+POST -> /admin/comic/{comic_id}/translation (lang: str (choice fa/eng))
+- Create a Translation for that comic and return the result with the id
 
-POST -> /admin/translation/{ts_id}/createchapter (chapter: int, file_name: str, file: File)
+POST -> /admin/translation/{ts_id}/chapter (chapter: int, file_name: str, file: File)
 - Create a chapter for a specific translation
 
-POST -> /admin/comic/{comic_id}/update (name: str, type: str(choice), cost: decimal, image: Image)
+PUT/PATCH -> /admin/comic/{comic_id}/ (name: str, type: str(choice), cost: decimal, image: Image)
 - Update a comic information and return the updated info
 
-POST -> /admin/translation/{ts_id}/update (lang: str (choice fa/eng))
+PUT/PATCH -> /admin/translation/{ts_id}/ (lang: str (choice fa/eng))
 - Update a translation information and return the updated info
 
-POST -> /admin/chapter/{chp_id}/update (chapter: int, file_name: str, file: File)
+PUT/PATCH -> /admin/chapter/{chp_id}/ (chapter: int, file_name: str, file: File)
 - Update a chapter's information and return the updated info
+
+DELETE -> /admin/comic/{comic_id}/
+- Delete a comic
+
+DELETE -> /admin/translation/{ts_id}/
+- Delete a translation
+
+DELETE -> /admin/chapter/{chp_id}/
+- Delete a chapter
