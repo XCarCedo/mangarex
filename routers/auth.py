@@ -47,24 +47,21 @@ async def signup(body: SignUpScheme, session: SessionDep):
 
 @router.post("/login")
 async def login(body: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep):
-    try:
-        user = session.exec(select(User).where(User.username==body.username)).first()
-        if not user:
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
-        if not verify_password(body.password, user.password):
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
-        
-        token_pair = await get_token_pairs(session, user)
+    user = session.exec(select(User).where(User.username==body.username)).first()
+    if not user:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
+    if not verify_password(body.password, user.password):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
+    
+    token_pair = await get_token_pairs(session, user)
 
-        return TokenScheme(access_token=token_pair.access_token, refresh_token=token_pair.refresh_token, token_type="bearer")
-    except Exception as ex:
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, {"details":f"error: {ex}"})
+    return TokenScheme(access_token=token_pair.access_token, refresh_token=token_pair.refresh_token, token_type="bearer")
 
 @router.post("/refresh")
 async def refresh(refresh_token: Annotated[str, Body(embed=True)], session: SessionDep):
     token = session.get(Token, refresh_token)
     if token is None or token.type != TokenEnum.REFRESH or is_expired(token.expiration):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, {"details":"Invalid refresh token"})
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid refresh token")
     
     token_pair = await get_token_pairs(session, token.user)
     session.delete(token)
