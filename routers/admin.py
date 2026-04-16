@@ -7,7 +7,7 @@ from db import User, Comic, Translation, Chapter
 from core import constants as cs, paging, get_or_404
 from schemas.admin import UserOut, UserIn
 
-router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)])
+router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)], tags=["admin"])
 
 @router.get("/users", response_model=list[UserOut])
 async def get_users(session: SessionDep, query: str | None = Query(None), page: int = Query(0)):
