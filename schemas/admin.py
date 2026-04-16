@@ -7,3 +7,9 @@ class UserOut(SQLModel):
     email: str
     balance: Decimal
     superuser: bool
+
+class UserIn(SQLModel):
+    username: str | None
+    email: str | None
+    balance: Decimal | None
+    superuser: bool | None
