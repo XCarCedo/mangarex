@@ -11,3 +11,4 @@ wheels/
 
 *.sqlite3
 alembic/versions
+static/*
