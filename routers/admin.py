@@ -10,7 +10,7 @@ import mimetypes
 from dependencies import SuperUserDep, SessionDep, get_current_superuser
 from db import User, Comic, Translation, Chapter
 from db.models.comic import ComicEnum
-from core import constants as cs, paging, get_or_404
+from core import constants as cs, paging, get_or_404, asave
 from schemas.admin import UserOut, UserIn, TranslationIn
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)], tags=["admin"])
@@ -93,3 +93,24 @@ async def create_translation(session: SessionDep, comic_id: int, body: Translati
     session.refresh(ts)
 
     return ts
+
+@router.post("translation/{ts_id}/chapter")
+async def create_chapter(session: SessionDep,
+        ts_id: int,
+        chapter: int = Form(),
+        file_name: str = Form(),
+        file: UploadFile = File(),
+    ):
+    if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files")
+
+    chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
+    await asave(file, f"static/chapters/{chapter_filename}")
+
+    chapter = Chapter(chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename)
+
+    session.add(chapter)
+    session.commit()
+    session.refresh()
+
+    return chapter
