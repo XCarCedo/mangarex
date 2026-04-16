@@ -70,7 +70,7 @@ async def create_comic(
     cover_ext = cover.filename.rsplit(".", 1)[1]
     cover_filename = f"{uuid4()}.{cover_ext}"
     
-    async with aiofiles.open(f"static/{cover_filename}", "wb") as static_file:
+    async with aiofiles.open(f"static/covers/{cover_filename}", "wb") as static_file:
         while True:
             chunk = await cover.read(1024*1024*10)
             if not chunk:
