@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi_offline import FastAPIOffline
 from sqlmodel import SQLModel
 from contextlib import asynccontextmanager
 
@@ -10,6 +11,6 @@ async def lifespan(app: FastAPI):
     # SQLModel.metadata.create_all(engine)
     yield
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPIOffline(lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(admin.router)
