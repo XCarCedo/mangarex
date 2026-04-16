@@ -1,6 +1,8 @@
 from sqlmodel import SQLModel
 from decimal import Decimal
 
+from db.models.comic import LangEnum
+
 class UserOut(SQLModel):
     id: int
     username: str
@@ -13,3 +15,6 @@ class UserIn(SQLModel):
     email: str | None
     balance: Decimal | None
     superuser: bool | None
+
+class TranslationIn(SQLModel):
+    lang: LangEnum

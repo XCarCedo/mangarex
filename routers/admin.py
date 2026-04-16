@@ -84,3 +84,12 @@ async def create_comic(
     session.refresh(comic)
     
     return comic
+
+@router.post("comic/{comic_id}/translation")
+async def create_translation(session: SessionDep, comic_id: int, body: TranslationIn):
+    ts = Translation(lang=body.lang, comic_id=comic_id)
+    session.add(ts)
+    session.commit()
+    session.refresh(ts)
+
+    return ts
