@@ -1,0 +1,25 @@
+from fastapi import APIRouter, Depends, Query
+from sqlmodel import select
+from typing import Annotated
+
+from dependencies import SuperUserDep, SessionDep, get_current_superuser
+from db import User, Comic, Translation, Chapter
+from core import constants as cs, paging
+from schemas.admin import UserOut
+
+router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)])
+
+@router.get("/users", response_model=list[UserOut])
+async def get_users(session: SessionDep, query: str | None = Query(None), page: int = Query(0)):
+    # Select only required columns
+    qs = select(User.id, User.username, User.email, User.balance, User.superuser)
+
+    # Query the usernames by `query` if it exists
+    if query:
+        query = f"%{query}%"
+        qs = qs.where(User.username.ilike(query))
+    
+    # Paging
+    qs = paging(qs, page, cs.ADMIN_MAXIMUM_USER_QUERY)
+    
+    return session.exec(qs).all()
