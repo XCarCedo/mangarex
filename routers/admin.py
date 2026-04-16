@@ -97,6 +97,9 @@ async def create_chapter(session: SessionDep,
     if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files")
 
+    if file.size/1024/1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+
     chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
     await asave(file, f"static/chapters/{chapter_filename}")
 
