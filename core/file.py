@@ -1,0 +1,10 @@
+from fastapi import UploadFile
+import aiofiles
+
+async def asave(file: UploadFile, save_path, chunk_mb = 10):
+    with aiofiles.open(save_path, "wb") as static_file:
+        while True:
+            chunk = await file.read(1024*1024*chunk_mb)
+            if not chunk:
+                break
+            static_file.write(chunk)
