@@ -16,7 +16,7 @@ def createsuperuser(username: str, email: str, password: str):
             typer.echo("This username is already occupied.")
             return
         
-        new_superuser = User(username=username, password_hash=create_hash(password), superuser=True)
+        new_superuser = User(username=username, password=create_hash(password), email=email, superuser=True)
         session.add(new_superuser)
         session.commit()
 
