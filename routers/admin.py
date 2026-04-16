@@ -4,7 +4,7 @@ from typing import Annotated
 
 from dependencies import SuperUserDep, SessionDep, get_current_superuser
 from db import User, Comic, Translation, Chapter
-from core import constants as cs, paging
+from core import constants as cs, paging, get_or_404
 from schemas.admin import UserOut
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)])
@@ -23,3 +23,7 @@ async def get_users(session: SessionDep, query: str | None = Query(None), page: 
     qs = paging(qs, page, cs.ADMIN_MAXIMUM_USER_QUERY)
     
     return session.exec(qs).all()
+
+@router.get("/users/{username}", response_model=UserOut)
+async def get_user(session: SessionDep, username: str):
+    return get_or_404(User, session, User.username, username)
