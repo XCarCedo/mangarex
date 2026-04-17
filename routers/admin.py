@@ -81,7 +81,7 @@ async def create_comic(
     
     return comic
 
-@router.post("comic/{comic_id}/translation")
+@router.post("/comic/{comic_id}/translation")
 async def create_translation(session: SessionDep, comic_id: int, body: TranslationIn):
     ts = Translation(lang=body.lang, comic_id=comic_id)
     session.add(ts)
@@ -90,7 +90,7 @@ async def create_translation(session: SessionDep, comic_id: int, body: Translati
 
     return ts
 
-@router.post("translation/{ts_id}/chapter")
+@router.post("/translation/{ts_id}/chapter")
 async def create_chapter(session: SessionDep,
         ts_id: int,
         chapter: int = Form(),
@@ -115,7 +115,7 @@ async def create_chapter(session: SessionDep,
 
 ### Delete endpoints
 
-@router.delete("comic/{comic_id}")
+@router.delete("/comic/{comic_id}")
 async def delete_comic(session: SessionDep, comic_id: int):
     comic = session.get(Comic, comic_id)
     session.delete(comic)
@@ -124,7 +124,7 @@ async def delete_comic(session: SessionDep, comic_id: int):
     return {"ok":True}
 
 
-@router.delete("translation/{ts_id}")
+@router.delete("/translation/{ts_id}")
 async def translation_delete(session: SessionDep, ts_id: int):
     translation = session.get(Translation, ts_id)
     session.delete(translation)
@@ -133,7 +133,7 @@ async def translation_delete(session: SessionDep, ts_id: int):
     return {"ok":True}
 
 
-@router.delete("chapter/{chapter_id}")
+@router.delete("/chapter/{chapter_id}")
 async def delete_chapter(session: SessionDep, chapter_id: int):
     chapter = session.get(Chapter, chapter_id)
     session.delete(chapter)
@@ -180,8 +180,8 @@ async def update_comic(
     
     return requested_comic
 
-@router.put("translation/{ts_id}")
-@router.patch("translation/{ts_id}")
+@router.put("/translation/{ts_id}")
+@router.patch("/translation/{ts_id}")
 async def update_translation(
         session: SessionDep,
         ts_id: int,
@@ -196,8 +196,8 @@ async def update_translation(
 
     return requested_ts
 
-@router.put("chapter/{chapter_id}")
-@router.patch("chapter/{chapter_id}")
+@router.put("/chapter/{chapter_id}")
+@router.patch("/chapter/{chapter_id}")
 async def update_chapter(session: SessionDep,
         chapter_id: int,
         chapter: int | None = Form(),
