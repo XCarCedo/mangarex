@@ -3,13 +3,17 @@ from fastapi.staticfiles import StaticFiles
 from fastapi_offline import FastAPIOffline
 from sqlmodel import SQLModel
 from contextlib import asynccontextmanager
+import os
 
 from routers import auth, admin, comic
-from db import engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # SQLModel.metadata.create_all(engine)
+    covers_path = os.path.join("static", "covers")
+    chapters_path = os.path.join("static", "chapters")
+
+    os.makedirs(covers_path, exist_ok=True)
+    os.makedirs(chapters_path, exist_ok=True)
     yield
 
 app = FastAPIOffline(lifespan=lifespan)
