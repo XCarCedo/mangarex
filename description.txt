@@ -75,7 +75,7 @@ GET -> /?page=x&query=y&type=z
 - Fetch (all or a specific one based on `query`) comics filtering it by type and page the results
 
 GET -> /{comic_id}
-- Fetch a specific comic based on the id, the comic also most return all related TranslationM models
+- Fetch a specific comic based on the id, the comic also must return all related TranslationM models
 
 GET -> /translation/{ts_id}?page=1
 - Fetch a specific TranslationM model and return all related chapters
