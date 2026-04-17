@@ -13,8 +13,9 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPIOffline(lifespan=lifespan)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 app.include_router(auth.router)
 app.include_router(comic.router)
 app.include_router(admin.router)
-
-app.mount("/static", StaticFiles(directory="static"), name="static")
