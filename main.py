@@ -3,7 +3,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi_offline import FastAPIOffline
 from sqlmodel import SQLModel
 from contextlib import asynccontextmanager
+import uvicorn
 import os
+
 
 from routers import auth, admin, comic
 
@@ -23,3 +25,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(auth.router)
 app.include_router(comic.router)
 app.include_router(admin.router)
+
+if __name__ == "__main__":
+    uvicorn.run(app, port=80)
