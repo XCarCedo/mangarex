@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Form, UploadFile, File, HTTPException, status
+from sqlmodel import select
 from decimal import Decimal
 from uuid import uuid4
 
@@ -20,6 +21,11 @@ async def create_comic(
         cost: Decimal = Form(),
         cover: UploadFile = File()
     ):
+    # Make sure this name is not already occupied
+    name_check = session.exec(select(Comic).where(Comic.name == name)).first()
+    if name_check:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This name is already occupied")
+    
     # Make sure file is a valid image
     file_type = mimetypes.guess_file_type(cover.filename)[0]
     if file_type is None or file_type.split("/")[0] != "image":
@@ -33,7 +39,7 @@ async def create_comic(
     cover_filename = f"{uuid4()}.{cover_ext}"
     
     await asave(cover, f"static/covers/{cover_filename}")
-            
+
     comic = Comic(name=name, type=type, cost=cost, cover=cover_filename)
     session.add(comic)
     session.commit()
