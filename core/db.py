@@ -27,4 +27,4 @@ def get_or_404_pk(model: Type[Model], session, pk) -> Model:
             404, f"Couldn't find a {model.__name__!r} with primary key of {pk}"
         )
 
-    return qs.first()
+    return qs
