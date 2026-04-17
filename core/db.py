@@ -3,8 +3,9 @@ from fastapi import HTTPException
 from typing import TypeVar, Type
 
 Model = TypeVar("model")
+QuerySet = TypeVar("queryset")
 
-def paging(qs, page: int, page_size: int):
+def paging(qs: QuerySet, page: int, page_size: int) -> QuerySet:
     return qs.offset(page * page_size).limit(page_size)
 
 def get_or_404(model: Type[Model], session, filter, by) -> Model:
