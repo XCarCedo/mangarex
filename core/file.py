@@ -7,7 +7,7 @@ async def asave(file: UploadFile, save_path, chunk_mb = 10):
             chunk = await file.read(1024*1024*chunk_mb)
             if not chunk:
                 break
-            static_file.write(chunk)
+            await static_file.write(chunk)
 
 def get_url(request: Request, subfolder: str, filename: str):
     return str(request.base_url) + f"static/{subfolder}/{filename}"
