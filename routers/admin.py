@@ -50,6 +50,8 @@ async def update_user(username: str, session: SessionDep, body: UserIn):
 
 ################ Comic related admin endpoints ################
 
+### Create endpoints
+
 @router.post("/comic")
 async def create_comic(
         session: SessionDep,
@@ -110,3 +112,30 @@ async def create_chapter(session: SessionDep,
     session.refresh()
 
     return chapter
+
+### Delete endpoints
+@router.delete("comic/{comic_id}")
+async def delete_comic(session: SessionDep, comic_id: int):
+    comic = session.get(Comic, comic_id)
+    session.delete(comic)
+    session.commit()
+
+    return {"ok":True}
+
+
+@router.delete("translation/{ts_id}")
+async def translation_delete(session: SessionDep, ts_id: int):
+    translation = session.get(Translation, ts_id)
+    session.delete(translation)
+    session.commit()
+
+    return {"ok":True}
+
+
+@router.delete("chapter/{chapter_id}")
+async def delete_chapter(session: SessionDep, chapter_id: int):
+    chapter = session.get(Chapter, chapter_id)
+    session.delete(chapter)
+    session.commit()
+
+    return {"ok":True}
