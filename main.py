@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi_offline import FastAPIOffline
 from sqlmodel import SQLModel
 from contextlib import asynccontextmanager
@@ -15,3 +16,5 @@ app = FastAPIOffline(lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(comic.router)
 app.include_router(admin.router)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
