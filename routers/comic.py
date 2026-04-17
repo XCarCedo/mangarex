@@ -1,0 +1,32 @@
+from fastapi import APIRouter, Request
+from sqlmodel import select
+
+from core import paging, constants as cs, get_url
+from db import Comic
+from db.models.comic import ComicEnum
+from dependencies import UserDep, SessionDep
+
+router = APIRouter(tags=["home"])
+
+@router.get("/")
+async def homepage(
+        session: SessionDep,
+        request: Request,
+        page: int = 0,
+        query: str | None = None,
+        type: ComicEnum | None = None
+    ):
+    qs = select(Comic)
+    if query:
+        qs = qs.where(Comic.name.ilike(f"%{query}%"))
+    if type:
+        qs = qs.where(Comic.type == type)
+
+    qs = paging(qs, page, cs.HOME_PAGE_MAXIMUM_COMIC_QUERY)
+    result = session.exec(qs).all()
+
+    def set_urls(comic: Comic):
+        comic.cover = get_url(request, "covers", comic.cover)
+        return comic
+
+    return list(map(set_urls, result))
