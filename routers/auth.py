@@ -11,9 +11,14 @@ from collections import namedtuple
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
+
 async def get_token_pairs(session: SessionDep, user: User) -> TokenPair:
-    access_token = Token(user_id=user.id, expiration=access_token_expiration(), type=TokenEnum.ACCESS)
-    refresh_token = Token(user_id=user.id, expiration=refresh_token_expiration(), type=TokenEnum.REFRESH)
+    access_token = Token(
+        user_id=user.id, expiration=access_token_expiration(), type=TokenEnum.ACCESS
+    )
+    refresh_token = Token(
+        user_id=user.id, expiration=refresh_token_expiration(), type=TokenEnum.REFRESH
+    )
 
     session.add(access_token)
     session.add(refresh_token)
@@ -23,16 +28,23 @@ async def get_token_pairs(session: SessionDep, user: User) -> TokenPair:
 
     return TokenPair(access_token.id, refresh_token.id)
 
+
 @router.post("/signup", response_model=SignUpOutScheme)
 async def signup(body: SignUpScheme, session: SessionDep):
-    username_check = session.exec(select(User).where(User.username == body.username)).first()
+    username_check = session.exec(
+        select(User).where(User.username == body.username)
+    ).first()
     if username_check:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This username is already occupied")
-    
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "This username is already occupied"
+        )
+
     email_check = session.exec(select(User).where(User.email == body.email)).first()
     if email_check:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This email is already occupied")
-    
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "This email is already occupied"
+        )
+
     body.password = create_hash(body.password)
 
     try:
@@ -40,34 +52,47 @@ async def signup(body: SignUpScheme, session: SessionDep):
         session.add(new_user)
         session.commit()
         session.refresh(new_user)
-    
+
         return new_user
     except Exception as ex:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"error: {ex}")
 
+
 @router.post("/login")
-async def login(body: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep):
-    user = session.exec(select(User).where(User.username==body.username)).first()
+async def login(
+    body: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep
+):
+    user = session.exec(select(User).where(User.username == body.username)).first()
     if not user:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
     if not verify_password(body.password, user.password):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username/password")
-    
+
     token_pair = await get_token_pairs(session, user)
 
-    return TokenScheme(access_token=token_pair.access_token, refresh_token=token_pair.refresh_token, token_type="bearer")
+    return TokenScheme(
+        access_token=token_pair.access_token,
+        refresh_token=token_pair.refresh_token,
+        token_type="bearer",
+    )
+
 
 @router.post("/refresh")
 async def refresh(refresh_token: Annotated[str, Body(embed=True)], session: SessionDep):
     token = session.get(Token, refresh_token)
     if token is None or token.type != TokenEnum.REFRESH or is_expired(token.expiration):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid refresh token")
-    
+
     token_pair = await get_token_pairs(session, token.user)
     session.delete(token)
     session.commit()
 
-    return TokenScheme(access_token=token_pair.access_token, refresh_token=token_pair.refresh_token, token_type="bearer")
+    return TokenScheme(
+        access_token=token_pair.access_token,
+        refresh_token=token_pair.refresh_token,
+        token_type="bearer",
+    )
+
 
 @router.get("/")
 async def get_me(user: UserDep):

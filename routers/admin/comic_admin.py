@@ -13,39 +13,47 @@ from schemas.admin import TranslationIn, ComicUpdate, TranslationUpdate, Chapter
 
 router = APIRouter()
 
+
 @router.post("/comic")
 async def create_comic(
-        session: SessionDep,
-        name: str = Form(),
-        type: ComicEnum = Form(),
-        cost: Decimal = Form(),
-        cover: UploadFile = File()
-    ):
+    session: SessionDep,
+    name: str = Form(),
+    type: ComicEnum = Form(),
+    cost: Decimal = Form(),
+    cover: UploadFile = File(),
+):
     # Make sure this name is not already occupied
     name_check = session.exec(select(Comic).where(Comic.name == name)).first()
     if name_check:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This name is already occupied")
-    
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "This name is already occupied"
+        )
+
     # Make sure file is a valid image
     file_type = mimetypes.guess_file_type(cover.filename)[0]
     if file_type is None or file_type.split("/")[0] != "image":
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files"
+        )
 
     # Make sure file is less than 10MB
-    if cover.size/1024/1024 > cs.MAXIMUM_COVER_SIZE_MB:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+    if cover.size / 1024 / 1024 > cs.MAXIMUM_COVER_SIZE_MB:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+        )
 
     cover_ext = cover.filename.rsplit(".", 1)[1]
     cover_filename = f"{uuid4()}.{cover_ext}"
-    
+
     await asave(cover, f"static/covers/{cover_filename}")
 
     comic = Comic(name=name, type=type, cost=cost, cover=cover_filename)
     session.add(comic)
     session.commit()
     session.refresh(comic)
-    
+
     return comic
+
 
 @router.post("/comic/{comic_id}/translation")
 async def create_translation(session: SessionDep, comic_id: int, body: TranslationIn):
@@ -56,22 +64,30 @@ async def create_translation(session: SessionDep, comic_id: int, body: Translati
 
     return ts
 
-@router.post("/translation/{ts_id}/chapter")
-async def create_chapter(session: SessionDep,
-        ts_id: int,
-        chapter: int = Form(),
-        file: UploadFile = File(),
-    ):
-    if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files")
 
-    if file.size/1024/1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+@router.post("/translation/{ts_id}/chapter")
+async def create_chapter(
+    session: SessionDep,
+    ts_id: int,
+    chapter: int = Form(),
+    file: UploadFile = File(),
+):
+    if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files"
+        )
+
+    if file.size / 1024 / 1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+        )
 
     chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
     await asave(file, f"static/chapters/{chapter_filename}")
 
-    chapter_model = Chapter(chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename)
+    chapter_model = Chapter(
+        chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename
+    )
 
     session.add(chapter_model)
     session.commit()
@@ -79,7 +95,9 @@ async def create_chapter(session: SessionDep,
 
     return chapter_model
 
+
 ### Delete endpoints
+
 
 @router.delete("/comic/{comic_id}")
 async def delete_comic(session: SessionDep, comic_id: int):
@@ -87,7 +105,7 @@ async def delete_comic(session: SessionDep, comic_id: int):
     session.delete(comic)
     session.commit()
 
-    return {"ok":True}
+    return {"ok": True}
 
 
 @router.delete("/translation/{ts_id}")
@@ -96,7 +114,7 @@ async def translation_delete(session: SessionDep, ts_id: int):
     session.delete(translation)
     session.commit()
 
-    return {"ok":True}
+    return {"ok": True}
 
 
 @router.delete("/chapter/{chapter_id}")
@@ -105,19 +123,21 @@ async def delete_chapter(session: SessionDep, chapter_id: int):
     session.delete(chapter)
     session.commit()
 
-    return {"ok":True}
+    return {"ok": True}
+
 
 ### Update endpoints
 
+
 @router.put("/comic/{comic_id}")
 async def update_comic(
-        session: SessionDep,
-        comic_id: int,
-        name: str | None = Form(),
-        type: ComicEnum | None = Form(),
-        cost: Decimal | None = Form(),
-        cover: UploadFile | None = File()
-    ):
+    session: SessionDep,
+    comic_id: int,
+    name: str | None = Form(),
+    type: ComicEnum | None = Form(),
+    cost: Decimal | None = Form(),
+    cover: UploadFile | None = File(),
+):
     requested_comic = get_or_404_pk(Comic, session, comic_id)
 
     cover_filename = None
@@ -125,32 +145,33 @@ async def update_comic(
         # Make sure file is a valid image
         file_type = mimetypes.guess_file_type(cover.filename)[0]
         if file_type is None or file_type.split("/")[0] != "image":
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files")
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files"
+            )
 
         # Make sure file is less than 10MB
-        if cover.size/1024/1024 > cs.MAXIMUM_COVER_SIZE_MB:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+        if cover.size / 1024 / 1024 > cs.MAXIMUM_COVER_SIZE_MB:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+            )
 
         cover_ext = cover.filename.rsplit(".", 1)[1]
         cover_filename = f"{uuid4()}.{cover_ext}"
-        
+
         await asave(cover, f"static/covers/{cover_filename}")
-    
+
     update_model = ComicUpdate(name=name, type=type, cost=cost, cover=cover_filename)
     requested_comic.sqlmodel_update(update_model.model_dump(exclude_none=True))
-    
+
     session.add(requested_comic)
     session.commit()
     session.refresh(requested_comic)
-    
+
     return requested_comic
 
+
 @router.put("/translation/{ts_id}")
-async def update_translation(
-        session: SessionDep,
-        ts_id: int,
-        body: TranslationUpdate
-    ):
+async def update_translation(session: SessionDep, ts_id: int, body: TranslationUpdate):
     requested_ts = get_or_404_pk(Translation, session, ts_id)
 
     requested_ts.sqlmodel_update(body.model_dump(exclude_none=True))
@@ -160,12 +181,14 @@ async def update_translation(
 
     return requested_ts
 
+
 @router.put("/chapter/{chapter_id}")
-async def update_chapter(session: SessionDep,
-        chapter_id: int,
-        chapter: int | None = Form(),
-        file: UploadFile | None = File(),
-    ):
+async def update_chapter(
+    session: SessionDep,
+    chapter_id: int,
+    chapter: int | None = Form(),
+    file: UploadFile | None = File(),
+):
     requested_chp = get_or_404_pk(Chapter, session, chapter_id)
 
     generated_filename = None
@@ -173,15 +196,21 @@ async def update_chapter(session: SessionDep,
     if file:
         uploaded_filename = file.filename
         if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files")
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files"
+            )
 
-        if file.size/1024/1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+        if file.size / 1024 / 1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+            )
 
         generated_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
         await asave(file, f"static/chapters/{generated_filename}")
 
-    update_model = ChapterUpdate(chapter=chapter, name=uploaded_filename, file=generated_filename)
+    update_model = ChapterUpdate(
+        chapter=chapter, name=uploaded_filename, file=generated_filename
+    )
     requested_chp.sqlmodel_update(update_model.model_dump(exclude_none=True))
 
     session.add(requested_chp)

@@ -6,8 +6,8 @@ from contextlib import asynccontextmanager
 import uvicorn
 import os
 
-
 from routers import auth, admin, comic
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -17,6 +17,7 @@ async def lifespan(app: FastAPI):
     os.makedirs(covers_path, exist_ok=True)
     os.makedirs(chapters_path, exist_ok=True)
     yield
+
 
 app = FastAPIOffline(lifespan=lifespan)
 

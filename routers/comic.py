@@ -8,14 +8,15 @@ from dependencies import UserDep, SessionDep
 
 router = APIRouter(tags=["home"])
 
+
 @router.get("/")
 async def homepage(
-        session: SessionDep,
-        request: Request,
-        page: int = 0,
-        query: str | None = None,
-        type: ComicEnum | None = None
-    ):
+    session: SessionDep,
+    request: Request,
+    page: int = 0,
+    query: str | None = None,
+    type: ComicEnum | None = None,
+):
     qs = select(Comic)
     if query:
         qs = qs.where(Comic.name.ilike(f"%{query}%"))
