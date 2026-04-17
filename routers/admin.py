@@ -10,8 +10,8 @@ import mimetypes
 from dependencies import SuperUserDep, SessionDep, get_current_superuser
 from db import User, Comic, Translation, Chapter
 from db.models.comic import ComicEnum
-from core import constants as cs, paging, get_or_404, asave
-from schemas.admin import UserOut, UserIn, TranslationIn
+from core import constants as cs, paging, get_or_404, get_or_404_pk, asave
+from schemas.admin import UserOut, UserIn, TranslationIn, ComicUpdate, TranslationUpdate, ChapterUpdate
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)], tags=["admin"])
 
@@ -105,15 +105,16 @@ async def create_chapter(session: SessionDep,
     chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
     await asave(file, f"static/chapters/{chapter_filename}")
 
-    chapter = Chapter(chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename)
+    chapter_model = Chapter(chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename)
 
-    session.add(chapter)
+    session.add(chapter_model)
     session.commit()
     session.refresh()
 
-    return chapter
+    return chapter_model
 
 ### Delete endpoints
+
 @router.delete("comic/{comic_id}")
 async def delete_comic(session: SessionDep, comic_id: int):
     comic = session.get(Comic, comic_id)
@@ -139,3 +140,89 @@ async def delete_chapter(session: SessionDep, chapter_id: int):
     session.commit()
 
     return {"ok":True}
+
+### Update endpoints
+
+@router.put("/comic/{comic_id}")
+@router.patch("/comic/{comic_id}")
+async def update_comic(
+        session: SessionDep,
+        comic_id: int,
+        name: str | None = Form(),
+        type: ComicEnum | None = Form(),
+        cost: Decimal | None = Form(),
+        cover: UploadFile | None = File()
+    ):
+    requested_comic = get_or_404_pk(Comic, session, comic_id)
+
+    cover_filename = None
+    if cover:
+        # Make sure file is a valid image
+        file_type = mimetypes.guess_file_type(cover.filename)[0]
+        if file_type is None or file_type.split("/")[0] != "image":
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only images are allowed as cover files")
+
+        # Make sure file is less than 10MB
+        if cover.size/1024/1024 > cs.MAXIMUM_COVER_SIZE_MB:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+
+        cover_ext = cover.filename.rsplit(".", 1)[1]
+        cover_filename = f"{uuid4()}.{cover_ext}"
+        
+        await asave(cover, f"static/covers/{cover_filename}")
+    
+    update_model = ComicUpdate(name=name, type=type, cost=cost, cover=cover_filename)
+    requested_comic.sqlmodel_update(update_model.model_dump(exclude_none=True))
+    
+    session.add(requested_comic)
+    session.commit()
+    session.refresh(requested_comic)
+    
+    return requested_comic
+
+@router.put("translation/{ts_id}")
+@router.patch("translation/{ts_id}")
+async def update_translation(
+        session: SessionDep,
+        ts_id: int,
+        body: TranslationUpdate
+    ):
+    requested_ts = get_or_404_pk(Translation, session, ts_id)
+
+    requested_ts.sqlmodel_update(body.model_dump(exclude_none=True))
+    session.add(requested_ts)
+    session.commit()
+    session.refresh(requested_ts)
+
+    return requested_ts
+
+@router.put("chapter/{chapter_id}")
+@router.patch("chapter/{chapter_id}")
+async def update_chapter(session: SessionDep,
+        chapter_id: int,
+        chapter: int | None = Form(),
+        file: UploadFile | None = File(),
+    ):
+    requested_chp = get_or_404_pk(Chapter, session, chapter_id)
+
+    generated_filename = None
+    uploaded_filename = None
+    if file:
+        uploaded_filename = file.filename
+        if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files")
+
+        if file.size/1024/1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)")
+
+        generated_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
+        await asave(file, f"static/chapters/{generated_filename}")
+
+    update_model = ChapterUpdate(chapter=chapter, name=uploaded_filename, file=generated_filename)
+    requested_chp.sqlmodel_update(update_model.model_dump(exclude_none=True))
+
+    session.add(requested_chp)
+    session.commit()
+    session.refresh()
+
+    return requested_chp
