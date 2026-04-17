@@ -37,7 +37,6 @@ async def get_user(session: SessionDep, username: str):
     return get_or_404(User, session, User.username, username)
 
 @router.put("/users/{username}", response_model=UserOut)
-@router.patch("/users/{username}", response_model=UserOut)
 async def update_user(username: str, session: SessionDep, body: UserIn):
     user = get_or_404(User, session, User.username, username)
     user.sqlmodel_update(body.model_dump(exclude_unset=True))
@@ -144,7 +143,6 @@ async def delete_chapter(session: SessionDep, chapter_id: int):
 ### Update endpoints
 
 @router.put("/comic/{comic_id}")
-@router.patch("/comic/{comic_id}")
 async def update_comic(
         session: SessionDep,
         comic_id: int,
@@ -181,7 +179,6 @@ async def update_comic(
     return requested_comic
 
 @router.put("/translation/{ts_id}")
-@router.patch("/translation/{ts_id}")
 async def update_translation(
         session: SessionDep,
         ts_id: int,
@@ -197,7 +194,6 @@ async def update_translation(
     return requested_ts
 
 @router.put("/chapter/{chapter_id}")
-@router.patch("/chapter/{chapter_id}")
 async def update_chapter(session: SessionDep,
         chapter_id: int,
         chapter: int | None = Form(),
