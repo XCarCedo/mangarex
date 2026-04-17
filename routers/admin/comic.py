@@ -1,55 +1,16 @@
-from fastapi import APIRouter, Depends, Query, Form, UploadFile, File, Request, HTTPException, status
-from sqlmodel import select
-from typing import Annotated
+from fastapi import APIRouter, Form, UploadFile, File, HTTPException, status
 from decimal import Decimal
 from uuid import uuid4
 
-import aiofiles
 import mimetypes
 
-from dependencies import SuperUserDep, SessionDep, get_current_superuser
-from db import User, Comic, Translation, Chapter
+from dependencies import SessionDep
+from db import Comic, Translation, Chapter
 from db.models.comic import ComicEnum
-from core import constants as cs, paging, get_or_404, get_or_404_pk, asave
-from schemas.admin import UserOut, UserIn, TranslationIn, ComicUpdate, TranslationUpdate, ChapterUpdate
+from core import constants as cs, get_or_404_pk, asave
+from schemas.admin import TranslationIn, ComicUpdate, TranslationUpdate, ChapterUpdate
 
-router = APIRouter(prefix="/admin", dependencies=[Depends(get_current_superuser)], tags=["admin"])
-
-################ User related admin endpoints ################
-
-@router.get("/users", response_model=list[UserOut])
-async def get_users(session: SessionDep, query: str | None = Query(None), page: int = Query(0)):
-    # Select only required columns
-    qs = select(User.id, User.username, User.email, User.balance, User.superuser)
-
-    # Query the usernames by `query` if it exists
-    if query:
-        query = f"%{query}%"
-        qs = qs.where(User.username.ilike(query))
-    
-    # Paging
-    qs = paging(qs, page, cs.ADMIN_MAXIMUM_USER_QUERY)
-    
-    return session.exec(qs).all()
-
-@router.get("/users/{username}", response_model=UserOut)
-async def get_user(session: SessionDep, username: str):
-    return get_or_404(User, session, User.username, username)
-
-@router.put("/users/{username}", response_model=UserOut)
-async def update_user(username: str, session: SessionDep, body: UserIn):
-    user = get_or_404(User, session, User.username, username)
-    user.sqlmodel_update(body.model_dump(exclude_unset=True))
-    
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-
-    return user
-
-################ Comic related admin endpoints ################
-
-### Create endpoints
+router = APIRouter()
 
 @router.post("/comic")
 async def create_comic(
