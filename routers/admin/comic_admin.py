@@ -91,7 +91,7 @@ async def create_chapter(
 
     session.add(chapter_model)
     session.commit()
-    session.refresh()
+    session.refresh(chapter_model)
 
     return chapter_model
 
@@ -215,6 +215,6 @@ async def update_chapter(
 
     session.add(requested_chp)
     session.commit()
-    session.refresh()
+    session.refresh(requested_chp)
 
     return requested_chp
