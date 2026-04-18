@@ -34,7 +34,7 @@ async def homepage(
     return list(map(set_urls, result))
 
 
-@router.get("/{comic_id}", response_model=ComicOut)
+@router.get("/comic/{comic_id}", response_model=ComicOut)
 async def get_comic(session: SessionDep, comic_id: int):
     return get_or_404_pk(Comic, session, comic_id)
 
@@ -75,3 +75,12 @@ async def buy_chapter(user: UserDep, session: SessionDep, chp_id: int):
         raise
 
     return {"ok":True}
+
+@router.get("/chapter")
+async def get_my_chapters(user: UserDep, session: SessionDep, query: str | None = None, page: int = 0):
+    qs = select(BoughtChapter).where(BoughtChapter.owner_id==user.id)
+    if query:
+        qs = qs.where(BoughtChapter.file_name.ilike(f"%{query}%"))
+
+    qs = paging(qs, page, cs.HOME_PAGE_MAXIMUM_COMIC_QUERY)
+    return session.exec(qs).all()
