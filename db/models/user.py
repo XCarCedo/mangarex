@@ -32,6 +32,7 @@ class User(SQLModel, table=True):
     email: EmailStr = Field(unique=True)
     balance: Decimal = Field(Decimal("0.00"), sa_column=Column(Numeric(20, 2)))
     tokens: list[Token] = Relationship(back_populates="user")
+    bought_chapters: list[BoughtChapter] = Relationship(back_populates="owner")
 
 
 class Token(SQLModel, table=True):
@@ -46,4 +47,6 @@ class BoughtChapter(SQLModel, table=True):
     id: str = Field(default_factory=uuid4, primary_key=True)
     file_name: str
     chapter_id: int = Field(foreign_key="chapter.id")
+    owner_id: int = Field(foreign_key="user.id")
     chapter: Chapter = Relationship()
+    owner: User = Relationship(back_populates="bought_chapters")
