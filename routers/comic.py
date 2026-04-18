@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request
 from sqlmodel import select
 
 from core import paging, constants as cs, get_url, get_or_404_pk
-from db import Comic, Translation
+from db import Comic, Translation, Chapter
 from db.models.comic import ComicEnum
 from dependencies import SessionDep
 from schemas.comic import ComicOut, TranslationOut
@@ -41,3 +41,7 @@ async def get_comic(session: SessionDep, comic_id: int):
 @router.get("/translation/{ts_id}", response_model=TranslationOut)
 async def get_translation(session: SessionDep, ts_id: int):
     return get_or_404_pk(Translation, session, ts_id)
+
+@router.get("/translation/{ts_id}/chapters", response_model=list[Chapter])
+async def get_chapters(session: SessionDep, ts_id: int):
+    return session.exec(select(Chapter).where(Chapter.translation_id==ts_id)).all()
