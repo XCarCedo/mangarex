@@ -23,3 +23,8 @@ class ComicOut(SQLModel):
     cover: str
     cost: Decimal
     translations: list[TranslationOut]
+
+class ChapterOut(SQLModel):
+    id: int
+    name: str
+    chapter: int
