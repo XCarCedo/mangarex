@@ -91,7 +91,7 @@ async def create_chapter(
         )
 
     chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
-    await asave(file, f"static/chapters/{chapter_filename}")
+    await asave(file, f"static_private/chapters/{chapter_filename}")
 
     chapter_model = Chapter(
         chapter=chapter, translation_id=ts_id, file=chapter_filename, name=file.filename
@@ -214,7 +214,7 @@ async def update_chapter(
             )
 
         generated_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
-        await asave(file, f"static/chapters/{generated_filename}")
+        await asave(file, f"static_private/chapters/{generated_filename}")
 
     update_model = ChapterUpdate(
         chapter=chapter, name=uploaded_filename, file=generated_filename

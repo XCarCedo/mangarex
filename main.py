@@ -11,7 +11,7 @@ from routers import auth, admin, comic
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     covers_path = os.path.join("static", "covers")
-    chapters_path = os.path.join("static", "chapters")
+    chapters_path = os.path.join("static_private", "chapters")
 
     os.makedirs(covers_path, exist_ok=True)
     os.makedirs(chapters_path, exist_ok=True)
