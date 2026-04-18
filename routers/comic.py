@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, HTTPException, status
+from fastapi.responses import FileResponse
 from sqlmodel import select
 
 from core import paging, constants as cs, get_url, get_or_404_pk
@@ -84,3 +85,13 @@ async def get_my_chapters(user: UserDep, session: SessionDep, query: str | None 
 
     qs = paging(qs, page, cs.HOME_PAGE_MAXIMUM_COMIC_QUERY)
     return session.exec(qs).all()
+
+
+@router.get("/dl/{boughtchapter_id}", response_class=FileResponse)
+async def download_chapter(user: UserDep, boughtchapter_id: str, session: SessionDep):
+    boughtchapter = get_or_404_pk(BoughtChapter, session, boughtchapter_id)
+
+    if boughtchapter.owner_id != user.id:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid id")
+    
+    return FileResponse(f"static_private/chapters/{boughtchapter.chapter.file}", filename=boughtchapter.file_name)
