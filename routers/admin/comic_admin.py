@@ -39,7 +39,7 @@ async def create_comic(
     # Make sure file is less than 10MB
     if cover.size / 1024 / 1024 > cs.MAXIMUM_COVER_SIZE_MB:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+            status.HTTP_400_BAD_REQUEST, f"Cover image exceeded allowed size ({cs.MAXIMUM_COVER_SIZE_MB}MB)"
         )
 
     cover_ext = cover.filename.rsplit(".", 1)[1]
