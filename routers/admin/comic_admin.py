@@ -72,6 +72,14 @@ async def create_chapter(
     chapter: int = Form(),
     file: UploadFile = File(),
 ):
+    # Check if there's an Translation model with id of ts_id
+    get_or_404_pk(Translation, session, ts_id)
+
+    # Check if there's already a chapter with this chapter num for this translation
+    duplicate_check = session.exec(select(Chapter).where(Chapter.ts_id==ts_id).where(Chapter.chapter==chapter)).first()
+    if duplicate_check:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"There is already an existing chapter {str(chapter)!r} for this translation")
+
     if file.filename.rsplit(".", 1)[1] not in ("zip", "rar"):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "Only zip/rar are allowed as cover files"
@@ -79,7 +87,7 @@ async def create_chapter(
 
     if file.size / 1024 / 1024 > cs.MAXIMUM_CHAPTER_SIZE_MB:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, "Cover image exceeded allowed size (10MB)"
+            status.HTTP_400_BAD_REQUEST, f"Cover image exceeded allowed size ({cs.MAXIMUM_CHAPTER_SIZE_MB}MB)"
         )
 
     chapter_filename = f"{uuid4()}.{file.filename.rsplit('.', 1)[1]}"
