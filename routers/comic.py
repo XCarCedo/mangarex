@@ -5,11 +5,12 @@ from core import paging, constants as cs, get_url
 from db import Comic
 from db.models.comic import ComicEnum
 from dependencies import UserDep, SessionDep
+from schemas.comic import ComicOut
 
 router = APIRouter(tags=["home"])
 
 
-@router.get("/")
+@router.get("/", response_model=list[ComicOut])
 async def homepage(
     session: SessionDep,
     request: Request,
