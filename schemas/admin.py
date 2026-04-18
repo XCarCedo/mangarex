@@ -13,10 +13,10 @@ class UserOut(SQLModel):
 
 
 class UserIn(SQLModel):
-    username: str | None
-    email: str | None
-    balance: Decimal | None
-    superuser: bool | None
+    username: str | None = None
+    email: str | None = None
+    balance: Decimal | None = None
+    superuser: bool | None = None
 
 
 class TranslationIn(SQLModel):
