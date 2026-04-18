@@ -88,7 +88,7 @@ async def get_my_chapters(user: UserDep, session: SessionDep, query: str | None 
 
 
 @router.get("/dl/{boughtchapter_id}", response_class=FileResponse)
-async def download_chapter(user: UserDep, boughtchapter_id: str, session: SessionDep):
+async def download_chapter(user: UserDep, boughtchapter_id: int, session: SessionDep):
     boughtchapter = get_or_404_pk(BoughtChapter, session, boughtchapter_id)
 
     if boughtchapter.owner_id != user.id:
