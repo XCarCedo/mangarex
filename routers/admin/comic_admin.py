@@ -76,7 +76,7 @@ async def create_chapter(
     get_or_404_pk(Translation, session, ts_id)
 
     # Check if there's already a chapter with this chapter num for this translation
-    duplicate_check = session.exec(select(Chapter).where(Chapter.ts_id==ts_id).where(Chapter.chapter==chapter)).first()
+    duplicate_check = session.exec(select(Chapter).where(Chapter.translation_id==ts_id).where(Chapter.chapter==chapter)).first()
     if duplicate_check:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"There is already an existing chapter {str(chapter)!r} for this translation")
 
