@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi_offline import FastAPIOffline
-from sqlmodel import SQLModel
 from contextlib import asynccontextmanager
 import uvicorn
 import os

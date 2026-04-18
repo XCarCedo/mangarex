@@ -7,7 +7,6 @@ from schemas.auth import SignUpScheme, SignUpOutScheme, TokenScheme, TokenPair
 from dependencies import SessionDep, UserDep
 from core import create_hash, verify_password, is_expired
 from db import User, Token, access_token_expiration, refresh_token_expiration, TokenEnum
-from collections import namedtuple
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 

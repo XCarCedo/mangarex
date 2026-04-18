@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel
 from decimal import Decimal
 
-from db import Translation, Chapter
+from db import Chapter
 from db.models.comic import ComicEnum, LangEnum
 
 
@@ -19,7 +19,7 @@ class TranslationOut(SQLModel):
 class ComicOut(SQLModel):
     id: int
     name: str
-    type: str
+    type: ComicEnum
     cover: str
     cost: Decimal
     translations: list[TranslationOut]

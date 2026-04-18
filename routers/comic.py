@@ -4,7 +4,7 @@ from sqlmodel import select
 from core import paging, constants as cs, get_url, get_or_404_pk
 from db import Comic
 from db.models.comic import ComicEnum
-from dependencies import UserDep, SessionDep
+from dependencies import SessionDep
 from schemas.comic import ComicOut
 
 router = APIRouter(tags=["home"])

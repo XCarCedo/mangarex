@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 from sqlmodel import select
 
-from dependencies import SessionDep, get_current_superuser
+from dependencies import SessionDep
 from db import User
 from core import constants as cs, paging, get_or_404
 from schemas.admin import UserOut, UserIn

@@ -1,4 +1,3 @@
-import db
 from sqlmodel import SQLModel
 
 from logging.config import fileConfig
