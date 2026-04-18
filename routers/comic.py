@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, HTTPException, status
 from sqlmodel import select
 
 from core import paging, constants as cs, get_url, get_or_404_pk
-from db import Comic, Translation, Chapter
+from db import Comic, Translation, Chapter, BoughtChapter
 from db.models.comic import ComicEnum
-from dependencies import SessionDep
+from dependencies import SessionDep, UserDep
 from schemas.comic import ComicOut, TranslationOut, ChapterOut
 
 router = APIRouter(tags=["home"])
@@ -47,3 +47,31 @@ async def get_chapters(session: SessionDep, ts_id: int, page: int = 0):
     qs = select(Chapter).where(Chapter.translation_id==ts_id)
     qs = paging(qs, page, cs.HOME_PAGE_MAXIMUM_COMIC_QUERY)
     return session.exec(qs).all()
+
+# Purchase and downloading endpoints
+
+@router.get("/chapter/{chp_id}/buy")
+async def buy_chapter(user: UserDep, session: SessionDep, chp_id: int):
+    chapter = get_or_404_pk(Chapter, session, chp_id)
+    chapter_cost = chapter.translation.comic.cost
+    
+    duplicate_check = session.exec(
+        select(BoughtChapter).where(BoughtChapter.owner_id==user.id).where(BoughtChapter.chapter_id==chp_id)
+    ).first()
+    if duplicate_check:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "You already own this chapter")
+    if user.balance < chapter.translation.comic.cost:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "Insufficient balance")
+    
+    try:
+        user.balance -= chapter_cost
+        purchase_model = BoughtChapter(file_name=chapter.name, chapter_id=chp_id, owner_id=user.id)
+        
+        session.add(purchase_model)
+        session.add(user)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
+    return {"ok":True}
